@@ -1,0 +1,680 @@
+{
+  "name": "Project-01-Payroll Excel Data Extraction & Payslip Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1920,
+        496
+      ],
+      "id": "f6dc1370-abf0-4ae0-87f9-018d1d102256",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "resource": "conversion",
+        "htmlContent": "={{ $json.html }}",
+        "filename": "salary-slip",
+        "conversionOptions": {
+          "paper_size": "a4",
+          "conversionOutput": "file"
+        }
+      },
+      "type": "@pdfgeneratorapi/n8n-nodes-pdf-generator-api.pdfGeneratorApi",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        240
+      ],
+      "id": "fc98d921-e3a4-4f8d-9708-5ce6bff475ef",
+      "name": "Convert HTML content to PDF5",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json.employee }}",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1rVLqLFlpIALQOkiMe-inWwqul5etFQPa",
+            "mode": "list",
+            "cachedResultName": "Payslips",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1rVLqLFlpIALQOkiMe-inWwqul5etFQPa"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "e1b4c7ae-4198-4ac0-b294-82ce2d876052",
+      "name": "Search files and folders5",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c445558f-5fa1-4bbe-a65e-7b2f048064d0",
+      "name": "Merge23"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dca35eb2-6fd3-4472-86ba-cc94be9c2e28",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        736,
+        0
+      ],
+      "id": "875b5d49-6822-47f6-847f-af181f61a85a",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $json.employee }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1rVLqLFlpIALQOkiMe-inWwqul5etFQPa",
+          "mode": "list",
+          "cachedResultName": "Payslips",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1rVLqLFlpIALQOkiMe-inWwqul5etFQPa"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1248,
+        336
+      ],
+      "id": "5bab3343-32f3-4dad-ad04-c09a78a8c35a",
+      "name": "Create folder5"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "={{ $json.filename }}",
+        "name": "={{ $json.month }}-Payslip",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1568,
+        112
+      ],
+      "id": "18e2788d-3f36-4915-9abc-ff627b8471fa",
+      "name": "Upload file5"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {
+          "includeUnpaired": false
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1248,
+        96
+      ],
+      "id": "33360ea7-0244-4907-83fe-7e019d5662da",
+      "name": "Merge25"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=Salary Slip - {{ $json.employee }}",
+        "emailType": "text",
+        "message": "=Dear {{ $json.employee }},\n\nPlease find attached your salary slip for {{ $json.month }} .  \n\nRegards,  \nHR Department,\nStartup Solutions (Pvt) Ltd.\nNo.18, Ekwatta Road, Mirihana, Nugegoda.",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "={{ $json.filename }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2240,
+        544
+      ],
+      "id": "2d940c0a-dbfc-4fc7-b5c8-f7a0d27873dd",
+      "name": "Send a message5",
+      "webhookId": "9838c3b6-81bd-4736-8f27-fcbc7cf12147"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1840,
+        528
+      ],
+      "id": "808a8f96-779b-4667-a392-4903c08086fb",
+      "name": "Merge26"
+    },
+    {
+      "parameters": {
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "employee",
+              "field2": "name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.compareDatasets",
+      "typeVersion": 2.3,
+      "position": [
+        736,
+        240
+      ],
+      "id": "409b87f9-da3e-4b3a-8414-9a89d87a2d24",
+      "name": "Compare Datasets"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1Cd8GGeu3dD6kAnHVT08RrnLp6-qamQbH",
+          "mode": "list",
+          "cachedResultName": "Payments Excel Files",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Cd8GGeu3dD6kAnHVT08RrnLp6-qamQbH"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3328,
+        496
+      ],
+      "id": "372f5a65-a028-4ab0-8af0-f840b5c15781",
+      "name": "Google Drive Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -3040,
+        496
+      ],
+      "id": "a83b1ac6-8352-4d43-b9f3-3899ec9ee806",
+      "name": "Download file"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -2752,
+        496
+      ],
+      "id": "0bf53bb4-51c0-48c5-b8d5-59ec9c24a31d",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "442019e1-c279-4f1e-9e31-f8512f05db33",
+              "name": "sheetName",
+              "value": "={{ $json.__EMPTY_1 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2480,
+        496
+      ],
+      "id": "22ef5e27-c899-4e24-b664-488456a577bf",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const excluded = new Set([\n  \"Numbers Sheet Name\",\n  \"Numbers Table Name\",\n  \"Excel Worksheet Name\",\n  \"Salary Sheet - Data Field\",\n  \"Table 1\"\n]);\n\nconst names = new Set();\n\nfor (const item of $input.all()) {\n  const data = item.json;\n\n  for (const value of Object.values(data)) {\n    if (\n      typeof value === \"string\" &&\n      value.trim() &&\n      !excluded.has(value.trim())\n    ) {\n      names.add(value.trim());\n    }\n  }\n}\n\nreturn [...names].map(name => ({\n  json: {\n    sheetName: name\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2192,
+        496
+      ],
+      "id": "8ea85ff2-8518-42ad-a38b-961b07a1f852",
+      "name": "Identify Employee Sheets  Add:"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "sheetName": "={{ $json.sheetName }}"
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -1392,
+        512
+      ],
+      "id": "e9af07e2-1efe-4b4d-8191-2ac23abd9f6c",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\n\nconst data = {};\n\nfor (const item of rows) {\n\n    const row = item.json;\n\n    const values = Object.values(row);\n\n    // Find text values\n    const textValues = values.filter(\n        value =>\n            typeof value === 'string' &&\n            value.trim() !== ''\n    );\n\n    // Find numeric values\n    const numericValues = values.filter(\n        value =>\n            typeof value === 'number' &&\n            Number.isFinite(value)\n    );\n\n    if (textValues.length === 0) {\n        continue;\n    }\n\n    const key = textValues[0].trim();\n\n    const value =\n        numericValues.length > 0\n            ? numericValues[0]\n            : undefined;\n\n\n    // -----------------------------\n    // Employee information\n    // -----------------------------\n\n    if (/^Name\\s*:/i.test(key)) {\n\n        data.employee = key\n            .replace(/^Name\\s*:/i, '')\n            .trim();\n    }\n\n\n    else if (/^Designation\\s*:/i.test(key)) {\n\n        data.designation = key\n            .replace(/^Designation\\s*:/i, '')\n            .trim();\n    }\n\n\n    else if (/^Month\\s*:/i.test(key)) {\n\n        data.month = key\n            .replace(/^Month\\s*:/i, '')\n            .trim();\n    }\n\n\n    // Email\n    else if (key.includes('@')) {\n\n        data.email = key.trim();\n    }\n\n\n    // -----------------------------\n    // Earnings\n    // -----------------------------\n\n    else if (/^Basic Salary$/i.test(key)) {\n\n        data.basic_salary = value;\n    }\n\n\n    else if (/^Budgetary Allowance$/i.test(key)) {\n\n        data.budgetary_allowance = value;\n    }\n\n\n    else if (/^Travelling Allowance$/i.test(key)) {\n\n        data.travelling_allowance = value;\n    }\n\n\n    else if (/^Inflation Adjustment$/i.test(key)) {\n\n        data.inflation_adjustment = value;\n    }\n    else if (/^Additional Allowance$/i.test(key)) {\n\n        data.additional_allowance = value;\n    }\n\n\n    else if (/^Over Time$/i.test(key)) {\n    data.variable_pay_label = \"Over Time\";\n    data.variable_pay = value;\n    }\n\n    else if (/^Bonus$/i.test(key)) {\n    data.variable_pay_label = \"Bonus\";\n    data.variable_pay = value;\n    }\n\n\n    else if (/^Less\\s*:\\s*No Pay$/i.test(key)) {\n\n        data.no_pay = value;\n    }\n\n\n    else if (/^Gross Salary$/i.test(key)) {\n\n        data.gross_salary = value;\n    }\n\n\n    // -----------------------------\n    // Deductions\n    // -----------------------------\n\n    else if (/^E\\.P\\.F\\.\\s*8%$/i.test(key)) {\n\n        data.epf_8 = value;\n    }\n\n\n    else if (/^Stamp Duty$/i.test(key)) {\n\n        data.stamp_duty = value;\n    }\n\n\n    else if (/^Total Deduction$/i.test(key)) {\n\n        data.total_deduction = value;\n    }\n\n\n    else if (/^Net Salary$/i.test(key)) {\n\n        data.net_salary = value;\n    }\n\n\n    // -----------------------------\n    // Employer contributions\n    // -----------------------------\n\n    else if (/^E\\.P\\.F\\.\\s*12%$/i.test(key)) {\n\n        data.epf_12 = value;\n    }\n\n\n    else if (/^E\\.T\\.F\\.\\s*3%$/i.test(key)) {\n\n        data.etf_3 = value;\n    }\n\n\n    // -----------------------------\n    // Date\n    // -----------------------------\n\n    else if (/^\\d{4}\\.\\d{2}\\.\\d{2}$/.test(key)) {\n\n        data.date = key;\n    }\n}\n\n\n// -------------------------------------\n// Default values\n// -------------------------------------\n\ndata.basic_salary ??= 0;\ndata.budgetary_allowance ??= 0;\ndata.travelling_allowance ??= 0;\ndata.inflation_adjustment ??= 0;\ndata.additional_allowance ??= 0;\ndata.no_pay ??= 0;\ndata.gross_salary ??= 0;\ndata.epf_8 ??= 0;\ndata.stamp_duty ??= 0;\ndata.total_deduction ??= 0;\ndata.net_salary ??= 0;\ndata.epf_12 ??= 0;\ndata.etf_3 ??= 0;\n\nreturn [\n    {\n        json: data\n    }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1120,
+        512
+      ],
+      "id": "b91e723c-bf4c-40c5-b725-59a757e52be5",
+      "name": "Structure Payslip Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ef49f28d-95cb-43d9-9770-de0ca4cf1518",
+              "name": "html",
+              "value": "=<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n\n<style>\n\n@page {\n    size: A4;\n    margin: 15mm;\n}\n\n* {\n    box-sizing: border-box;\n}\n\nhtml,\nbody {\n    width: 100%;\n    margin: 0;\n    padding: 0;\n}\n\nbody {\n    font-family: Arial, Helvetica, sans-serif;\n    color: #222;\n    font-size: 11px;\n    line-height: 1.25;\n}\n\n.container {\n    width: 100%;\n    max-width: 180mm;\n    margin: 0 auto;\n}\n\n\n/* =========================\n   COMPANY HEADER\n   ========================= */\n\n.company {\n    text-align: center;\n    margin-bottom: 10px;\n}\n\n.company h2 {\n    margin: 0 0 3px 0;\n    font-size: 18px;\n}\n\n.company p {\n    margin: 0;\n    font-size: 10px;\n}\n\n\n/* =========================\n   TITLE\n   ========================= */\n\n.title {\n    text-align: center;\n    margin: 10px 0 12px 0;\n    font-size: 15px;\n}\n\n\n/* =========================\n   EMPLOYEE INFORMATION\n   ========================= */\n\n.employee-info {\n    margin-bottom: 10px;\n}\n\n.employee-info table {\n    width: 100%;\n    border-collapse: collapse;\n}\n\n.employee-info td {\n    padding: 4px 6px;\n    border: 1px solid #bbb;\n}\n\n.employee-info td:first-child {\n    font-weight: bold;\n    width: 30%;\n}\n\n\n/* =========================\n   SALARY TABLES\n   ========================= */\n\n.salary-table {\n    width: 100%;\n    border-collapse: collapse;\n    margin-bottom: 10px;\n    page-break-inside: avoid;\n}\n\n.salary-table th,\n.salary-table td {\n    border: 1px solid #333;\n    padding: 5px 6px;\n    line-height: 1.2;\n}\n\n.salary-table th {\n    text-align: left;\n    font-size: 11px;\n}\n\n.salary-table td {\n    font-size: 10.5px;\n}\n\n.amount {\n    text-align: right;\n    width: 35%;\n}\n\n.total {\n    font-weight: bold;\n}\n\n.net-salary {\n    font-size: 11px;\n    font-weight: bold;\n}\n\n\n/* =========================\n   FOOTER / SIGNATURE\n   ========================= */\n\n.footer {\n    margin-top: 50px;\n    width: 100%;\n    page-break-inside: avoid;\n}\n\n.footer-table {\n    width: 100%;\n    border-collapse: collapse;\n}\n\n.footer-table td {\n    width: 50%;\n    vertical-align: bottom;\n    border: none;\n    padding: 0;\n}\n\n.date-section {\n    text-align: left;\n}\n\n.signature-section {\n    text-align: right;\n}\n\n.signature-line {\n    display: inline-block;\n    width: 120px;\n    border-top: 1px solid #222;\n    margin-bottom: 4px;\n}\n\n.signature-text {\n    margin: 0;\n}\n\n\n/* =========================\n   PRINT SETTINGS\n   ========================= */\n\n@media print {\n\n    body {\n        margin: 0;\n    }\n\n    .container {\n        width: 100%;\n    }\n\n}\n\n</style>\n</head>\n\n<body>\n\n<div class=\"container\">\n\n\n    <!-- =========================\n         COMPANY\n         ========================= -->\n\n    <div class=\"company\">\n\n        <h2>\n            STARTUP SOLUTIONS (PVT) LTD\n        </h2>\n\n        <p>\n            No.18, Ekwatta Road, Mirihana, Nugegoda\n        </p>\n\n    </div>\n\n\n    <!-- =========================\n         TITLE\n         ========================= -->\n\n    <h2 class=\"title\">\n        SALARY SLIP\n    </h2>\n\n\n    <!-- =========================\n         EMPLOYEE INFORMATION\n         ========================= -->\n\n    <div class=\"employee-info\">\n\n        <table>\n\n            <tr>\n                <td>Employee Name</td>\n\n                <td>\n                    {{$json.employee || 'N/A'}}\n                </td>\n            </tr>\n\n            <tr>\n                <td>Designation</td>\n\n                <td>\n                    {{$json.designation || 'N/A'}}\n                </td>\n            </tr>\n\n            <tr>\n                <td>Month</td>\n\n                <td>\n                    {{$json.month || 'N/A'}}\n                </td>\n            </tr>\n\n            <tr>\n                <td>Email</td>\n\n                <td>\n                    {{$json.email || 'N/A'}}\n                </td>\n            </tr>\n\n        </table>\n\n    </div>\n\n\n    <!-- =========================\n         EARNINGS\n         ========================= -->\n\n    <table class=\"salary-table\">\n\n        <tr>\n            <th>Earnings</th>\n            <th>Amount (Rs.)</th>\n        </tr>\n\n        <tr>\n            <td>Basic Salary</td>\n\n            <td class=\"amount\">\n                {{$json.basic_salary ?? 0}}\n            </td>\n        </tr>\n\n        <tr>\n            <td>Budgetary Allowance</td>\n\n            <td class=\"amount\">\n                {{$json.budgetary_allowance ?? 0}}\n            </td>\n        </tr>\n\n        <tr>\n            <td>Travelling Allowance</td>\n\n            <td class=\"amount\">\n                {{$json.travelling_allowance ?? 0}}\n            </td>\n        </tr>\n\n        <tr>\n            <td>Inflation Adjustment</td>\n\n            <td class=\"amount\">\n                {{$json.inflation_adjustment ?? 0}}\n            </td>\n        </tr>\n\n        <tr>\n            <td>Additional Allowance</td>\n\n            <td class=\"amount\">\n                {{$json.additional_allowance ?? 0}}\n            </td>\n        </tr>\n\n        <!-- Bonus / Over Time -->\n\n        <tr>\n            <td>\n                {{$json.variable_pay_label || 'Over Time'}}\n            </td>\n\n            <td class=\"amount\">\n                {{$json.variable_pay ?? 0}}\n            </td>\n        </tr>\n\n        <tr>\n            <td>Less : No Pay</td>\n\n            <td class=\"amount\">\n                {{$json.no_pay ?? 0}}\n            </td>\n        </tr>\n\n        <tr class=\"total\">\n            <td>Gross Salary</td>\n\n            <td class=\"amount\">\n                {{$json.gross_salary ?? 0}}\n            </td>\n        </tr>\n\n    </table>\n\n\n    <!-- =========================\n         DEDUCTIONS\n         ========================= -->\n\n    <table class=\"salary-table\">\n\n        <tr>\n            <th>Deductions</th>\n            <th>Amount (Rs.)</th>\n        </tr>\n\n        <tr>\n            <td>E.P.F. 8%</td>\n\n            <td class=\"amount\">\n                {{$json.epf_8 ?? 0}}\n            </td>\n        </tr>\n\n        <tr>\n            <td>Stamp Duty</td>\n\n            <td class=\"amount\">\n                {{$json.stamp_duty ?? 0}}\n            </td>\n        </tr>\n\n        <tr class=\"total\">\n            <td>Total Deduction</td>\n\n            <td class=\"amount\">\n                {{$json.total_deduction ?? 0}}\n            </td>\n        </tr>\n\n        <tr class=\"net-salary\">\n            <td>Net Salary</td>\n\n            <td class=\"amount\">\n                {{$json.net_salary ?? 0}}\n            </td>\n        </tr>\n\n    </table>\n\n\n    <!-- =========================\n         EMPLOYER CONTRIBUTIONS\n         ========================= -->\n\n    <table class=\"salary-table\">\n\n        <tr>\n            <th>Employer Contributions</th>\n            <th>Amount (Rs.)</th>\n        </tr>\n\n        <tr>\n            <td>E.P.F. 12%</td>\n\n            <td class=\"amount\">\n                {{$json.epf_12 ?? 0}}\n            </td>\n        </tr>\n\n        <tr>\n            <td>E.T.F. 3%</td>\n\n            <td class=\"amount\">\n                {{$json.etf_3 ?? 0}}\n            </td>\n        </tr>\n\n    </table>\n\n\n    <!-- =========================\n         DATE + SIGNATURE\n         ========================= -->\n\n    <div class=\"footer\">\n\n        <table class=\"footer-table\">\n\n            <tr>\n\n                <!-- LEFT: DATE -->\n\n                <td class=\"date-section\">\n\n                    <strong>Date:</strong>\n\n                    {{$json.date || 'N/A'}}\n\n                </td>\n\n\n                <!-- RIGHT: SIGNATURE -->\n\n                <td class=\"signature-section\">\n\n                    <div class=\"signature-line\"></div>\n\n                    <p class=\"signature-text\">\n                        Authorized Signature\n                    </p>\n\n                </td>\n\n            </tr>\n\n        </table>\n\n    </div>\n\n\n</div>\n\n</body>\n</html>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -752,
+        240
+      ],
+      "id": "5469a31a-7b6e-4a4a-a4c3-6f9eab6e454b",
+      "name": "Create Payslip HTML"
+    },
+    {
+      "parameters": {
+        "jsCode": "const employee = $json.sheetName;\n\nconst binary = $('Download file').first().binary;\n\nreturn {\n  json: {\n    sheetName: employee\n  },\n  binary: binary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1632,
+        512
+      ],
+      "id": "0859ddbf-08b4-4828-8c7f-e7442156eeab",
+      "name": "Prepare Employee Sheet"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Prepare Employee Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert HTML content to PDF5": {
+      "main": [
+        [
+          {
+            "node": "Merge23",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge25",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge26",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Search files and folders5": {
+      "main": [
+        [
+          {
+            "node": "Compare Datasets",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge23": {
+      "main": [
+        [
+          {
+            "node": "Compare Datasets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search files and folders5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "Merge25",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Create folder5": {
+      "main": [
+        [
+          {
+            "node": "Merge25",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Upload file5": {
+      "main": [
+        [
+          {
+            "node": "Merge26",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge25": {
+      "main": [
+        [
+          {
+            "node": "Upload file5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message5": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge26": {
+      "main": [
+        [
+          {
+            "node": "Send a message5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Datasets": {
+      "main": [
+        [
+          {
+            "node": "Create folder5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Identify Employee Sheets  Add:",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Employee Sheets  Add:": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Structure Payslip Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structure Payslip Data": {
+      "main": [
+        [
+          {
+            "node": "Create Payslip HTML",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge23",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Merge25",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Merge26",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Create Payslip HTML": {
+      "main": [
+        [
+          {
+            "node": "Convert HTML content to PDF5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Employee Sheet": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0a13e496-315f-496a-a5d2-510621495bb0",
+  "meta": {
+    "instanceId": "76640188684e7adc7e394982e01ad6fd55f4ab8bd9bda49c375ab3d61d6b7774"
+  },
+  "id": "DwCwuAq5x3XB6bXn",
+  "tags": []
+}
